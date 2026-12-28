@@ -329,8 +329,24 @@ hise::WebViewData::Ptr GlobalScriptCompileBroadcaster::getOrCreateWebView(const 
 			return std::get<1>(wv);
 	}
 
-	webviews.add({ id, new WebViewData(webViewRoot) });
-	return std::get<1>(webviews.getLast());
+	WebViewData::Ptr newData = new WebViewData(webViewRoot);
+
+#if USE_FRONTEND && JUCE_WINDOWS
+	// Give each exported product its own WebView2 folder so that it can't clash with
+	// other plugins in the same host (see WebViewData::setUserDataFolder()).
+	auto localAppData = SystemStats::getEnvironmentVariable("LOCALAPPDATA", {});
+
+	if (localAppData.isNotEmpty())
+	{
+		newData->setUserDataFolder(File(localAppData)
+		                               .getChildFile(File::createLegalFileName(FrontendHandler::getCompanyName()))
+		                               .getChildFile(File::createLegalFileName(FrontendHandler::getProjectName()))
+		                               .getChildFile("WebView2"));
+	}
+#endif
+
+	webviews.add({ id, newData });
+	return newData;
 }
 
 Array<juce::Identifier> GlobalScriptCompileBroadcaster::getAllWebViewIds() const

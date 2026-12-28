@@ -478,6 +478,7 @@ void WebViewWrapper::refresh()
 #if !JUCE_LINUX
 	choc::ui::WebView::Options options;
 	options.enableDebugMode = data->isDebugModeEnabled();
+	options.webview2UserDataFolder = data->getUserDataFolder().getFullPathName().toStdString();
 	auto d = data;
 	options.fetchResource = [d](const std::string& path)
 	{
