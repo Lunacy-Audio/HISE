@@ -164,6 +164,18 @@ struct WebViewData : public ReferenceCountedObject
     {
         debugModeEnabled = shouldBeEnabled;
     }
+
+	/** Sets the folder that WebView2 uses for its user data (Windows only).
+
+		If you don't set this, choc uses %APPDATA%/<name of the host exe>, which is shared with every other
+		choc-based plugin in the host. WebView2 fails to create a webview there if another plugin has already
+		used it with a different WebView2Loader version. */
+	void setUserDataFolder(const File& newUserDataFolder)
+	{
+		userDataFolder = newUserDataFolder;
+	}
+
+	File getUserDataFolder() const { return userDataFolder; }
     
 private:
 
@@ -174,6 +186,8 @@ private:
 	bool usePersistentCalls = true;
 
     bool debugModeEnabled = false;
+
+	File userDataFolder;
     
 	StringPairArray initScripts;
 
